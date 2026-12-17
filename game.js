@@ -292,6 +292,7 @@
   const chars = new Array(COLS * ROWS).fill(' ');
   const colors = new Array(COLS * ROWS).fill(COLORS.bg);
   const zbuf = new Float32Array(COLS);
+  const hitBuilding = new Array(COLS); // which building each column's ray hit
   const setCell = (c, r, ch, color) => { if (c >= 0 && c < COLS && r >= 0 && r < ROWS) { chars[r * COLS + c] = ch; colors[r * COLS + c] = color; } };
 
   function floorCell(fx, fy, d, now) {
@@ -326,6 +327,7 @@
     }
     d = Math.max(d, 0.05);
     zbuf[c] = cell ? d : MAX_DIST;
+    hitBuilding[c] = cell && cell.b;
 
     const h = cell ? (cell.b ? cell.b.height : HEDGE_HEIGHT) : 0;
     const top = HORIZON - (h - EYE) * K / d;
@@ -376,7 +378,7 @@
       const col = ty < 10 ? b.color : shade(b.color, fog(ty) + 0.25);
       [...b.sign].forEach((ch, i) => {
         const c = x0 + i;
-        if (c >= 0 && c < COLS && Math.abs(zbuf[c] - ty) < 2.5) setCell(c, row, ch, col);
+        if (c >= 0 && c < COLS && hitBuilding[c] === b && Math.abs(zbuf[c] - ty) < 6) setCell(c, row, ch, col);
       });
     }
   }
